@@ -30,6 +30,8 @@ public class PlayerInputHandler : MonoBehaviour
     [SerializeField] private LayerMask groundMask;
     [SerializeField] private float jumpHeight = 1.5f;
 
+    [Header("Physics")]
+    [SerializeField] private float pushPower = 2f;
 
     [Header("Options")]
     [SerializeField] private bool invertVertical = false;
@@ -68,19 +70,19 @@ public class PlayerInputHandler : MonoBehaviour
             characterWalkSpeed
             );
         transform.Rotate(transform.up, turnMovementRef.action.ReadValue<float>() * characterTurnSpeed);
-        
-        if(jumpMovementRef.action.WasPressedThisFrame() && isGrounded)
+
+        if (jumpMovementRef.action.WasPressedThisFrame() && isGrounded)
         {
             Jump();
         }
-        
-        if(cameraTransform == null)
+
+        if (cameraTransform == null)
         {
             Debug.LogWarning("Make sure camera transform is set in Player Input Handler.");
             return;
         }
 
-        float pitchMove = invertVertical?-pitchMovementRef.action.ReadValue<float>(): pitchMovementRef.action.ReadValue<float>();
+        float pitchMove = invertVertical ? -pitchMovementRef.action.ReadValue<float>() : pitchMovementRef.action.ReadValue<float>();
         cameraPitch += pitchMove * characterPitchSpeed * Time.deltaTime;
         cameraPitch = Mathf.Clamp(cameraPitch, pitchMin, pitchMax);
         cameraTransform.localEulerAngles = new Vector3(cameraPitch, 0, 0);
@@ -95,10 +97,21 @@ public class PlayerInputHandler : MonoBehaviour
         // TODO: Clamp fall speed
 
         characterController.Move(Vector3.up * verticalSpeed * Time.deltaTime);
-        Debug.Log(verticalSpeed);
     }
 
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        Rigidbody body = hit.collider.attachedRigidbody;
 
+        if (body == null || body.isKinematic) return;
+        // Kinematic: not driven by physics, but physics will effect it
+        //  This object can't be pushed around if it's kinematic (or static)
+
+        if (hit.moveDirection.y < -0.3f) return; // it's under us
+
+        Vector3 push = new Vector3(hit.moveDirection.x, 0, hit.moveDirection.z) * pushPower / body.mass;
+        body.linearVelocity = new Vector3(push.x, body.linearVelocity.y, push.z);
+    }
     private void CheckGround()
     {
         isGrounded = Physics.CheckSphere(

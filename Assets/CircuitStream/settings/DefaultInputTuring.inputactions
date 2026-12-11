@@ -204,10 +204,10 @@
                 {
                     "name": "positive",
                     "id": "16a1ccca-6a36-48aa-ab50-94b99175350e",
-                    "path": "<Keyboard>/e",
+                    "path": "<Keyboard>/rightArrow",
                     "interactions": "",
                     "processors": "",
-                    "groups": ";CharacterMovement",
+                    "groups": "",
                     "action": "Turn",
                     "isComposite": false,
                     "isPartOfComposite": true
@@ -215,7 +215,7 @@
                 {
                     "name": "negative",
                     "id": "b1c62588-8b22-415a-8ac8-0fb9ad0d9e61",
-                    "path": "<Keyboard>/q",
+                    "path": "<Keyboard>/leftArrow",
                     "interactions": "",
                     "processors": "",
                     "groups": ";CharacterMovement",
