@@ -30,6 +30,9 @@ public class PlayerInputHandler : MonoBehaviour
     [SerializeField] private LayerMask groundMask;
     [SerializeField] private float jumpHeight = 1.5f;
 
+    [Header("Physics Interactions")]
+    [SerializeField] private float pushPower = 2f;
+
 
     [Header("Options")]
     [SerializeField] private bool invertVertical = false;
@@ -87,6 +90,9 @@ public class PlayerInputHandler : MonoBehaviour
 
     }
 
+    #region Physics Interactions
+
+
     private void ApplyGravity()
     {
         // v = u + at
@@ -111,6 +117,24 @@ public class PlayerInputHandler : MonoBehaviour
             verticalSpeed = -2f;
         }
     }
+
+
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        Rigidbody body = hit.collider.attachedRigidbody;
+        if (body == null || body.isKinematic) return;
+
+        if (hit.moveDirection.y < -0.3f) return;   // it's under our feet
+
+        Vector3 push = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z)
+                     * pushPower / body.mass;
+
+        body.linearVelocity = new Vector3(push.x, body.linearVelocity.y, push.z);
+    }
+
+
+    #endregion
+
 
     private void Jump()
     {
